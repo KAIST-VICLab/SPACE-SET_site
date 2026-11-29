@@ -1,0 +1,31 @@
+<section class="sec" id="ablations">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Ablations</h2>
+      <p class="lede">Controlled comparisons on QXS-SAROPT. The highlighted row is the setting the paper uses.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="sheet abl" id="abl">
+      <div class="abl-top">
+        <div class="abl-tabs" role="tablist" aria-label="Ablation tables in the main paper" id="abl-tabs">
+          <button type="button" role="tab" aria-selected="true" data-k="strategy">Conversion strategy</button>
+          <button type="button" role="tab" aria-selected="false" data-k="spa">SPA supervision</button>
+          <button type="button" role="tab" aria-selected="false" data-k="curriculum">Curriculum stages</button>
+          <button type="button" role="tab" aria-selected="false" data-k="design">EPT training design</button>
+          <button type="button" role="tab" aria-selected="false" data-k="lowstep">Low-step training</button>
+        </div>
+        <div class="abl-supp">
+          <span class="tag supp" id="abl-supp-lab">Supp.</span>
+          <div class="abl-tabs" role="tablist" aria-labelledby="abl-supp-lab">
+            <button type="button" role="tab" aria-selected="false" data-k="order">Pathway order</button>
+            <button type="button" role="tab" aria-selected="false" data-k="decoder">Pixel decoder</button>
+            <button type="button" role="tab" aria-selected="false" data-k="aug">Speckle augmentation</button>
+          </div>
+        </div>
+      </div>
+      <div class="abl-body" id="abl-body" role="tabpanel"></div>
+    </div>
+  </div>
+</section>

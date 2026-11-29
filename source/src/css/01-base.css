@@ -1,0 +1,133 @@
+/* Layout idea: a light "image-processing bench". Text runs in a left-aligned column, diagrams sit on
+   white sheets, satellite imagery sits on dark plates. The three training phases own three colors
+   (EPT teal, SPA violet, LFA ochre) taken from the paper's main figure; crimson marks what is new. */
+:root{
+  color-scheme: light;
+  --paper:#F3F5F8;
+  --sheet:#FFFFFF;
+  --ink:#16202B;
+  --ink-2:#435266;
+  --ink-3:#6E7D92;
+  --rule:#D4DCE5;
+  --rule-2:#E6EBF0;
+  --plate:#131B25;
+  --plate-2:#1F2A37;
+  --plate-ink:#E8EDF3;
+  --plate-ink-2:#A9B6C5;
+
+  --base:#536579;  --base-tint:#ECF0F4;  --base-ink:#33445A;
+  --ept:#0D8188;   --ept-tint:#E2F1F0;   --ept-ink:#086369;
+  --spa:#7852AC;   --spa-tint:#EEE8F7;   --spa-ink:#59398B;
+  --lfa:#9D6B1D;   --lfa-tint:#F8EED6;   --lfa-ink:#734E0E;
+  --signal:#DB1F4B;
+
+  --l-flow:#DCE2E9;  --l-flow-ink:#3A4B60;
+  --l-repa:#B8D2EB;  --l-repa-ink:#1F4770;
+  --l-perc:#C2E1D6;  --l-perc-ink:#225343;
+  --l-gan:#F0D4B3;   --l-gan-ink:#6F4A21;
+  --l-cpd:#D9CBEF;   --l-cpd-ink:#4F3381;
+  --l-teach:#F2DFAB; --l-teach-ink:#6A470B;
+
+  --font:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --maxw:1180px;
+  --widew:1320px;
+  --gut:clamp(16px,3.2vw,36px);
+  --r-lg:18px; --r-md:12px; --r-sm:8px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:1.0625rem;line-height:1.6;font-stretch:100%;font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+img,svg,video{max-width:100%}
+img{display:block;height:auto}
+a{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:.18em}
+a:hover{text-decoration-color:currentColor}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--ept);outline-offset:2px;border-radius:4px}
+h1,h2,h3,h4,p,figure,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+table{border-collapse:collapse}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:100;text-decoration:none}
+.skip:focus{top:12px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- type ---------- */
+h2{font-size:clamp(1.75rem,1.1rem + 2.2vw,2.7rem);font-weight:720;font-stretch:112%;line-height:1.08;letter-spacing:-.018em;text-wrap:balance}
+h3{font-size:clamp(1.2rem,1.05rem + .6vw,1.5rem);font-weight:680;font-stretch:108%;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+h4{font-size:1.02rem;font-weight:680;font-stretch:104%;line-height:1.3}
+p{max-width:68ch}
+.lede{font-size:clamp(1.08rem,1rem + .35vw,1.26rem);line-height:1.55;color:var(--ink-2);max-width:62ch}
+.small{font-size:.9rem;line-height:1.5;color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+strong{font-weight:680}
+.katex{font-size:1.04em}
+/* KaTeX keeps a 1px absolutely positioned MathML copy; anchor it to its formula so scroll containers clip it.
+   Inline formulas here are short, so they never break across lines. */
+.katex{position:relative;white-space:nowrap}
+.nw{white-space:nowrap}
+.katex-display{margin:.2em 0;overflow-x:auto;overflow-y:hidden;padding:.25em 0}
+
+/* ---------- layout ---------- */
+.wrap{width:min(var(--widew),100% - 2*var(--gut));margin-inline:auto}
+.wide{width:min(var(--widew),100% - 2*var(--gut));margin-inline:auto}
+.sec{padding-block:clamp(56px,7vw,104px)}
+.sec + .sec{border-top:1px solid var(--rule)}
+.sec-head{display:grid;gap:16px;margin-bottom:clamp(28px,3.5vw,44px)}
+.sub{margin-top:clamp(44px,5.5vw,76px)}
+.sub-head{display:grid;gap:10px;margin-bottom:22px}
+.stack{display:grid;gap:14px}
+.two{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+
+/* ---------- surfaces ---------- */
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-lg);padding:clamp(14px,2vw,26px)}
+.plate{background:var(--plate);color:var(--plate-ink);border-radius:var(--r-lg);padding:clamp(12px,1.8vw,22px)}
+.plate .small,.plate .cap{color:var(--plate-ink-2)}
+.cap{font-size:.9rem;line-height:1.5;color:var(--ink-2);max-width:78ch;margin-top:12px}
+.cap b,.cap strong{color:var(--ink);font-weight:650}
+.plate .cap b,.plate .cap strong{color:var(--plate-ink)}
+
+/* ---------- small parts ---------- */
+.tag{display:inline-flex;align-items:center;gap:.4em;font-size:.76rem;font-weight:640;font-stretch:92%;letter-spacing:.01em;line-height:1;padding:.42em .6em;border-radius:6px;background:var(--base-tint);color:var(--base-ink);white-space:nowrap}
+.tag.ept{background:var(--ept-tint);color:var(--ept-ink)}
+.tag.spa{background:var(--spa-tint);color:var(--spa-ink)}
+.tag.lfa{background:var(--lfa-tint);color:var(--lfa-ink)}
+.tag.sig{background:color-mix(in srgb,var(--signal) 12%,#fff);color:#A41238}
+.btn{display:inline-flex;align-items:center;gap:.5em;padding:.62em 1.05em;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:620;font-stretch:104%;font-size:.95rem;line-height:1.1;text-decoration:none;cursor:pointer;transition:transform .15s var(--ease),background .15s,color .15s}
+.btn:hover{background:#243244;border-color:#243244}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.btn[aria-disabled="true"]{background:transparent;color:var(--ink-3);border-color:var(--rule);border-style:dashed;cursor:default;pointer-events:none}
+.btn svg{width:1.05em;height:1.05em;flex:none}
+.plate .btn{border-color:var(--plate-ink);background:var(--plate-ink);color:var(--plate)}
+.plate .btn.ghost{background:transparent;color:var(--plate-ink);border-color:#415062}
+.plate .btn.ghost:hover{background:#ffffff14}
+
+/* segmented control */
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:color-mix(in srgb,var(--ink) 7%,transparent);gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:.42em .85em;border-radius:8px;font-size:.88rem;font-weight:600;font-stretch:96%;color:var(--ink-2);cursor:pointer;line-height:1.2;white-space:nowrap}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px #16202b22}
+.plate .seg{background:#ffffff14}
+.plate .seg button{color:var(--plate-ink-2)}
+.plate .seg button[aria-pressed="true"],.plate .seg button[aria-selected="true"]{background:var(--plate-ink);color:var(--plate);box-shadow:none}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--rule)}
+.nav-in{display:flex;align-items:center;gap:20px;height:56px}
+.nav-mark{flex:none;display:flex;align-items:center;border-radius:6px}
+.nav-mark img{height:30px;width:auto}
+.nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{font-size:.89rem;font-weight:560;color:var(--ink-2);text-decoration:none;padding:.4em .7em;border-radius:8px;white-space:nowrap}
+.nav-links a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.nav-links a[aria-current="true"]{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--rule);padding-block:36px 56px;color:var(--ink-2);font-size:.9rem}
+.foot p{max-width:80ch}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+}

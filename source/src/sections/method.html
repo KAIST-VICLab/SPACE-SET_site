@@ -1,0 +1,200 @@
+<section class="sec" id="method">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Convert one pathway at a time</h2>
+      <p class="lede">Swapping both VAE interfaces at once disturbs the joint attention between EO and SAR. SPACE-SET converts them in sequence, and each finished phase teaches the next.</p>
+    </div>
+  </div>
+
+  <div class="wide">
+    <div class="jr sheet" id="jr" data-stop="0" style="--stop-i:0">
+      <div class="jr-top">
+        <div class="jr-ctl" role="group" aria-label="Step through training">
+          <button type="button" class="ib" id="jr-prev" aria-label="Previous stop"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+          <button type="button" class="ib ib-play" id="jr-play" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play" id="jr-play-ic"/></svg><span id="jr-play-t">Play the training run</span></button>
+          <button type="button" class="ib" id="jr-next" aria-label="Next stop"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+          <span class="jr-count num" id="jr-count" aria-live="polite">1 / 9</span>
+        </div>
+        <ul class="jr-legend">
+          <li><svg class="ic ic-fire" aria-hidden="true"><use href="#i-fire"/></svg>trained</li>
+          <li><svg class="ic ic-snow" aria-hidden="true"><use href="#i-snow"/></svg>frozen</li>
+          <li><i class="lg-new"></i>converted in this phase</li>
+        </ul>
+      </div>
+
+      <!--#diagram name="pipeline"-->
+
+      <div class="jr-caps">
+        <article class="jc" data-in="0">
+          <div class="jc-t"><span class="tag">Start</span><h3>ReFlowSET, a pretrained latent flow-matching generator</h3>
+            <p>Two VAE encoders, a dual-stream DiT with joint attention, shared DiT blocks and a VAE decoder. Sampling takes 50 Euler steps with guidance.</p></div>
+          <div class="jc-m">
+            <div class="jc-eq">\[\G_\Theta=\Dc_{\theta_6}\circ V^{\rm sh}_{\theta_5}\circ\big(V^{\rm EO}_{\theta_3}\,\Vert\,V^{\rm SAR}_{\theta_4}\big)\circ\big(\Ec^{\rm EO}_{\theta_1},\Ec^{\rm SAR}_{\theta_2}\big)\]</div>
+            <ul class="facts"><li><b class="num">100</b> NFE per image</li><li><b class="num">3,945 ms</b> per 512 × 512 frame</li><li>FID <b class="num">19.1</b>, DISTS <b class="num">0.231</b></li></ul>
+          </div>
+        </article>
+
+        <article class="jc" data-in="1">
+          <div class="jc-t"><span class="tag ept">EPT · Stage I · 0 to 20k updates</span><h3>Move EO generation to pixels, with the SAR pathway frozen</h3>
+            <p>The EO VAE encoder becomes a pixel adapter (EO-LPA) and the VAE decoder a PiT decoder. REPA aligns EO tokens with frozen DINOv3-SAT features.</p></div>
+          <div class="jc-m">
+            <div class="jc-eq">\[\Lo_{\rm EPT}(1)=\Lo_{\rm FM}+0.5\,\Lo_{\rm REPA},\qquad \ell_{\rm FM}=\frac{(\hat\x^e-\x^e)^2}{d(t)^2},\quad d(t)=\max(1-t,\,0.05)\]</div>
+            <ul class="facts"><li>\(t\sim\mathrm{LogitNormal}(-0.8,\,0.8^2)\)</li><li>Trained: \(\Theta\setminus\Theta_S\)</li></ul>
+          </div>
+        </article>
+
+        <article class="jc" data-in="2">
+          <div class="jc-t"><span class="tag ept">EPT · Stage II · 20k to 40k</span><h3>Add perceptual supervision on the predicted image</h3>
+            <p>LPIPS and a satellite perceptual distance switch on, only for \(t\ge0.3\) and weighted by \(1/d(t)\).</p></div>
+          <div class="jc-m">
+            <div class="jc-eq">\[\Lo_{\rm EPT}(2)=\Lo_{\rm FM}+0.5\,\Lo_{\rm REPA}+\Lo_{\rm perc},\qquad \ell_{\rm P}=0.1\,\ell_{\rm LPIPS}+0.01\,\ell_{\rm SAT}\]</div>
+            <ul class="facts"><li>\(t\sim\U(0,1)\)</li><li>Gate \(t\ge\tau=0.3\)</li></ul>
+          </div>
+        </article>
+
+        <article class="jc" data-in="3">
+          <div class="jc-t"><span class="tag ept">EPT · Stage III · 40k to 60k</span><h3>Refine with patch-level adversarial supervision</h3>
+            <p>Discriminator heads on frozen DINOv3-SAT features sharpen EO appearance. The EMA of this hybrid generator becomes the next teacher.</p></div>
+          <div class="jc-m">
+            <div class="jc-eq">\[\Lo_{\rm EPT}(3)=\Lo_{\rm FM}+0.5\,\Lo_{\rm REPA}+\Lo_{\rm perc}+0.05\,\Lo_{\rm GAN}\]</div>
+            <ul class="facts"><li>4 steps, <b class="num">6</b> NFE</li><li>FID <b class="num">17.9</b>, DISTS <b class="num">0.225</b></li></ul>
+          </div>
+        </article>
+
+        <article class="jc" data-in="4">
+          <div class="jc-t"><span class="tag spa">SPA · Stage I · 60k to 80k</span><h3>Convert SAR conditioning, guided by the EPT teacher</h3>
+            <p>A SAR-LPA replaces the SAR VAE encoder and every parameter is trained. CPD matches SAR-stream features to the EPT teacher, and the flow loss becomes PUFM.</p></div>
+          <div class="jc-m">
+            <div class="jc-eq">\[\Lo_{\rm SPA}(1)=\Lo_{\rm PUFM}+0.5\,\Lo_{\rm REPA}+\Lo_{\rm CPD},\qquad \Lo_{\rm CPD}=\mathbb E\!\left[\frac{\lVert\h_S^{\rm ds}-\sg[\h_T^{\rm ds}]\rVert_F^2}{N_sD_h}\right]\]</div>
+            <ul class="facts"><li>\(t\sim\mathrm{LogitNormal}(-0.8,\,0.8^2)\)</li><li>Trained: all of \(\Theta\)</li></ul>
+          </div>
+        </article>
+
+        <article class="jc" data-in="5">
+          <div class="jc-t"><span class="tag spa">SPA · Stage II · 80k to 100k</span><h3>Run the same curriculum again for the new pathway</h3>
+            <p>The perceptual terms return with the same gate and weight. CPD stays on, and the student sees speckle-augmented SAR.</p></div>
+          <div class="jc-m">
+            <div class="jc-eq">\[\Lo_{\rm SPA}(2)=\Lo_{\rm PUFM}+0.5\,\Lo_{\rm REPA}+\Lo_{\rm perc}+\Lo_{\rm CPD}\]</div>
+            <ul class="facts"><li>\(t\sim\U(0,1)\)</li><li>Gate \(t\ge\tau=0.3\)</li></ul>
+          </div>
+        </article>
+
+        <article class="jc" data-in="6">
+          <div class="jc-t"><span class="tag spa">SPA · Stage III · 100k to 120k</span><h3>A fully pixel-space generator</h3>
+            <p>Adversarial refinement completes the second pass. No VAE remains, and the EMA copy becomes the four-step teacher for LFA.</p></div>
+          <div class="jc-m">
+            <div class="jc-eq">\[\Lo_{\rm SPA}(3)=\Lo_{\rm PUFM}+0.5\,\Lo_{\rm REPA}+\Lo_{\rm perc}+0.05\,\Lo_{\rm GAN}+\Lo_{\rm CPD}\]</div>
+            <ul class="facts"><li>4 steps, <b class="num">6</b> NFE</li><li>FID <b class="num">16.8</b>, DISTS <b class="num">0.221</b></li></ul>
+          </div>
+        </article>
+
+        <article class="jc" data-in="7">
+          <div class="jc-t"><span class="tag lfa">LFA · 120k to 130k</span><h3>Fine-tune separate one-step and two-step students</h3>
+            <p>Each student trains for 10k updates at its inference times, with the Stage-III losses plus MAE and perceptual losses toward the SPA teacher's endpoint.</p></div>
+          <div class="jc-m">
+            <div class="jc-eq">\[\Lo_{\rm LFA}^{(n)}=\sum_{r=1}^{n}\Big[\Lo_{\rm curr}^{(n,r)}+\Lo_{\Tc}^{(n,r)}\Big],\qquad \bar\x_{\Tc}=\sg\big[\mathrm{Euler}_4(\Tc_{\rm SPA};\eps,\x^s)\big]\]</div>
+            <ul class="facts"><li>Trained: all of \(\Theta^{(n)}\)</li><li>EMA kept throughout</li></ul>
+          </div>
+        </article>
+
+        <article class="jc" data-in="8">
+          <div class="jc-t"><span class="tag">Inference</span><h3>One or two network evaluations, no VAE, no guidance</h3>
+            <p>One step predicts the clean image from noise. Two steps take one Euler step to \(t=0.5\) and predict again.</p></div>
+          <div class="jc-m">
+            <ul class="facts facts-2">
+              <li><span>1 step</span><b class="num">51.86 ms</b><small><span class="num">76.07×</span> faster than ReFlowSET · FID <span class="num">17.4</span></small></li>
+              <li><span>2 steps</span><b class="num">103.33 ms</b><small><span class="num">38.18×</span> faster · FID <span class="num">15.5</span></small></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <!--#diagram name="roll"-->
+      <div class="cap"><details class="fold"><summary><span>Rows show which loss is active at each stop, with its base coefficient. The curve is test FID on QXS-SAROPT.</span> <span class="fold-k">Details</span></summary>
+        <div class="fold-b">
+          <p>EPT and SPA are sampled with four Euler steps and guidance (6 NFE), the LFA students with one or two steps and no guidance, so the jump at 120k also reflects that change of sampler. The 120k to 130k interval is stretched to one column.</p>
+          <p>In the diagram, the noisy EO state and the speckled SAR input are illustrations computed from the paper's equations, \((1-t)\,\eps+t\,\x^e\) at \(t=0.5\) and Gamma speckle on the retained SAR image. The output thumbnails are stored model outputs.</p>
+        </div></details></div>
+    </div>
+  </div>
+
+  <div class="wrap sub">
+    <ol class="phases">
+      <li class="ph ph-ept">
+        <span class="tag ept">Phase 1 · EPT</span>
+        <h3>EO Pixel Transfer</h3>
+        <p>Replaces the EO VAE encoder and decoder with an EO-LPA and a PiT decoder. The SAR pathway stays frozen.</p>
+      </li>
+      <li class="ph ph-spa">
+        <span class="tag spa">Phase 2 · SPA</span>
+        <h3>SAR Pixel Adaptation</h3>
+        <p>Replaces the SAR VAE encoder with a SAR-LPA and trains everything jointly. No VAE is left.</p>
+      </li>
+      <li class="ph ph-lfa">
+        <span class="tag lfa">Phase 3 · LFA</span>
+        <h3>Low-Step Flow Adaptation</h3>
+        <p>Fine-tunes separate one-step and two-step generators from the SPA model, with the four-step SPA teacher as a guide.</p>
+      </li>
+    </ol>
+    <details class="more">
+      <summary>Show the static pipeline figure from the paper</summary>
+      <figure class="sheet"><img src="assets/fig/paper_main_figure.svg" width="1018" height="513" loading="lazy" alt="Figure 3 of the paper: the shared curriculum and the EPT, SPA and LFA phases drawn as one static diagram.">
+        <figcaption class="cap">Figure 3 of the paper.</figcaption></figure>
+    </details>
+  </div>
+
+  <div class="wrap sub">
+    <div class="sub-head">
+      <h3>Three ideas behind the training</h3>
+    </div>
+    <ul class="ideas">
+      <li>
+        <h4>Appearance losses wait until \(t\ge0.3\)</h4>
+        <p>Early in the flow the prediction is only a blurry layout. Perceptual and adversarial losses apply from \(t=0.3\), weighted by \(1/\max(1-t,\,0.05)\).</p>
+        <a class="sx-link" href="#sx-flowtime"><span class="tag supp">Supp.</span><span>Flow-time diagnostics</span></a>
+      </li>
+      <li>
+        <h4>Pixel-wise uncertainty flow matching</h4>
+        <p>SAR and EO pairs are never perfectly matched. From SPA onward a training-only head predicts a variance \(q_v\) for every output pixel.</p>
+        <a class="sx-link" href="#sx-pufm"><span class="tag supp">Supp.</span><span>Uncertainty maps</span></a>
+      </li>
+      <li>
+        <h4>Context-Preserving Distillation</h4>
+        <p>While the SAR encoder is replaced, the student's SAR-stream features are matched to the frozen EPT teacher, which keeps their EO-conditioned context.</p>
+        <a class="sx-link" href="#sx-cpd"><span class="tag supp">Supp.</span><span>CPD diagnostics</span></a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="wide sub" id="low-step">
+    <div class="sub-head wrap-left">
+      <h3>Low-step adaptation: students trained at the times they are sampled</h3>
+      <p class="small">LFA fine-tunes separate one-step and two-step generators from the SPA model, each only at the input times it meets at inference.</p>
+    </div>
+    <figure class="sheet lfa-fig" id="lfa" data-stop="8">
+      <div class="jr-top">
+        <div class="jr-ctl">
+          <button type="button" class="ib ib-play" id="lfa-play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Build it up step by step</span></button>
+          <span class="jr-count" id="lfa-beat" aria-live="polite"></span>
+        </div>
+        <ul class="jr-legend">
+          <li><i class="lg-line lg-teach"></i>teacher trajectory</li>
+          <li><i class="lg-line lg-stu"></i>student call</li>
+          <li><i class="lg-line lg-euler"></i>Euler step, no new noise</li>
+        </ul>
+      </div>
+      <!--#diagram name="lfa"-->
+      <figcaption class="cap"><details class="fold"><summary><span>Every prediction is pulled toward the paired EO image and toward the endpoint of the four-step SPA teacher.</span> <span class="fold-k">Details</span></summary>
+        <div class="fold-b">
+          <p>The teacher endpoint is \(\bar\x_{\Tc}=\sg[\mathrm{Euler}_4(\Tc_{\rm SPA};\eps,\x^s)]\), sampled with guidance scales (1, 2.5, 2.5, 1) for six network evaluations. The two-step student's intermediate state is \(\u_1=\tfrac12\big(\eps+\sg_{0.1}(\hat\x^{e,(2,1)})\big)\): the trajectory stays connected, and the gradient that flows back through it is scaled by 0.1.</p>
+          <p>Images are stored outputs for one QXS-SAROPT scene. \(\hat\x^{e,(2,1)}\) and \(\u_1\) are drawn as symbols because the paper shows no image for them.</p>
+        </div></details></figcaption>
+    </figure>
+    <div class="sx-links sub-s">
+      <a class="sx-link" href="#ablations" data-abl-go="lowstep"><span class="tag">Table 4</span><span>Low-step training ablation</span></a>
+      <a class="sx-link" href="#sx-lfa-weights"><span class="tag supp">Supp.</span><span>Loss coefficients per call</span></a>
+      <a class="sx-link" href="#sx-sweep"><span class="tag supp">Supp.</span><span>Sampling SPA with fewer steps</span></a>
+      <a class="sx-link" href="#sx-stages"><span class="tag supp">Supp.</span><span>One scene through all three phases</span></a>
+    </div>
+  </div>
+</section>

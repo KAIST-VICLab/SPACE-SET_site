@@ -1,0 +1,40 @@
+<section class="sec" id="credits">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Credits</h2>
+      <p class="lede">SPACE-SET builds directly on two earlier SAR-to-EO models, ReFlowSET and C-DiffSET, and on components and data released by others. Thanks to all of their authors.</p>
+    </div>
+    <div class="cred-main">
+      <article class="sheet cred">
+        <p class="tag">The pretrained backbone</p>
+        <h3>ReFlowSET</h3>
+        <p class="cred-ref">Representation-Aligned Latent Flow Matching for SAR-to-EO Image Translation. Jeonghyeok Do, Seungchul Lee and Munchurl Kim. IEEE Geoscience and Remote Sensing Letters, 2026.</p>
+        <p class="cred-why">The latent flow-matching generator that SPACE-SET converts, and the reference for every speedup on this page.</p>
+        <ul class="cred-links">
+          <li><a href="https://kaist-viclab.github.io/ReFlowSET_site/" target="_blank" rel="noopener">Project page</a></li>
+          <li><a href="https://arxiv.org/abs/2609.00968" target="_blank" rel="noopener">arXiv</a></li>
+          <li><a href="https://github.com/KAIST-VICLab/ReFlowSET" target="_blank" rel="noopener">Code</a></li>
+        </ul>
+      </article>
+      <article class="sheet cred">
+        <p class="tag">Supervision under imperfect pairs</p>
+        <h3>C-DiffSET</h3>
+        <p class="cred-ref">Leveraging Latent Diffusion for SAR-to-EO Image Translation with Confidence-Guided Reliable Object Generation. Jeonghyeok Do, Jaehyup Lee, Seungchul Lee and Munchurl Kim. IEEE Transactions on Circuits and Systems for Video Technology, 2026.</p>
+        <p class="cred-why">Introduced confidence-guided supervision for imperfectly matched SAR and EO pairs. PUFM shares that motivation at output-pixel resolution.</p>
+        <ul class="cred-links">
+          <li><a href="https://kaist-viclab.github.io/C-DiffSET_site" target="_blank" rel="noopener">Project page</a></li>
+          <li><a href="https://arxiv.org/abs/2411.10788" target="_blank" rel="noopener">arXiv</a></li>
+        </ul>
+      </article>
+    </div>
+    <h3 class="cred-h">Also built with</h3>
+    <dl class="cred-list">
+      <div><dt><a href="https://nju-pcalab.github.io/projects/L2P/" target="_blank" rel="noopener">L2P</a><small>Chen et al., 2026</small></dt><dd>Latent-to-pixel transfer of a pretrained generator, which SPACE-SET extends to SAR-to-EO translation.</dd></div>
+      <div><dt><a href="https://pixeldit.github.io" target="_blank" rel="noopener">PixelDiT</a><small>Yu et al., CVPR 2026</small></dt><dd>The PiT pixel decoder that takes the place of the VAE decoder.</dd></div>
+      <div><dt>REPA<small>Yu et al., ICLR 2025</small></dt><dd>Representation alignment, introduced in Stage I of the curriculum and kept throughout.</dd></div>
+      <div><dt><a href="https://arxiv.org/abs/2508.10104" target="_blank" rel="noopener">DINOv3</a><small>Siméoni et al., 2025</small></dt><dd>The frozen encoder pretrained on SAT-493M behind the alignment target, the satellite perceptual distance and the discriminator features.</dd></div>
+      <div><dt><a href="https://arxiv.org/abs/2103.08259" target="_blank" rel="noopener">QXS-SAROPT</a><small>Huang et al., 2021</small></dt><dd>20,000 SAR and optical pairs at 256 × 256, used for training, evaluation and the ablations.</dd></div>
+      <div><dt>SAR2Opt<small>Zhao et al., IEEE GRSL 2022</small></dt><dd>2,077 SAR and optical pairs, used with 512 × 512 crops for training and evaluation, and for the latency measurements.</dd></div>
+    </dl>
+  </div>
+</section>

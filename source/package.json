@@ -1,0 +1,14 @@
+{
+  "name": "space-set-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Source of the SPACE-SET project page. `npm run build` writes ../index.html.",
+  "scripts": {
+    "build": "node build/build.mjs --out=..",
+    "katex-css": "node build/make_katex_css.mjs ../assets/katex.css",
+    "og": "python3 tools/make_og.py .. ../assets/og.jpg"
+  },
+  "dependencies": {
+    "katex": "0.16.11"
+  }
+}

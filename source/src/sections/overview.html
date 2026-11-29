@@ -1,0 +1,104 @@
+<section class="sec" id="overview">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>At one or two steps, the VAE is most of the cost</h2>
+      <p class="lede">Latent SAR-to-EO translation (SET) models run a VAE encoder and decoder for every image. That cost stays fixed however few sampling steps are used.</p>
+    </div>
+  </div>
+
+  <div class="wide">
+    <figure class="sheet cmp" id="cmp">
+      <!--#diagram name="latent_vs_pixel"-->
+      <div class="cmp-notes">
+        <ul class="cmp-list cmp-con">
+          <li>EO fidelity is constrained by the VAE</li>
+          <li>The fixed VAE cost limits low-step efficiency</li>
+        </ul>
+        <ul class="cmp-list cmp-pro">
+          <li>VAE-free generation that keeps the pretrained prior</li>
+          <li>High-fidelity inference in one or two steps</li>
+        </ul>
+      </div>
+
+      <div class="lat" id="lat" style="--max:159.4">
+        <div class="lat-head">
+          <h3>Where a single forward pass spends its time</h3>
+          <div class="seg" role="group" aria-label="Image resolution">
+            <button type="button" aria-pressed="true" data-res="512">512 × 512</button>
+            <button type="button" aria-pressed="false" data-res="256">256 × 256</button>
+          </div>
+        </div>
+        <div class="lat-rows">
+          <div class="lat-row">
+            <span class="lat-name">ReFlowSET</span>
+            <span class="lat-bar">
+              <span class="lat-seg k-venc" data-seg="sar_vae" style="--v:48.2"><span class="num">48.2</span></span>
+              <span class="lat-seg k-dit" data-seg="dit_l" style="--v:37.7"><span class="num">37.7</span></span>
+              <span class="lat-seg k-vdec" data-seg="eo_vae" style="--v:73.4"><span class="num">73.4</span></span>
+            </span>
+            <span class="lat-total num" data-total="reflowset">159.4 ms</span>
+          </div>
+          <div class="lat-row">
+            <span class="lat-name">SPACE-SET</span>
+            <span class="lat-bar">
+              <span class="lat-seg k-dit" data-seg="dit_r" style="--v:38.6"><span class="num">38.6</span></span>
+              <span class="lat-seg k-pix" data-seg="pix" style="--v:11.9"><span class="num">11.9</span></span>
+            </span>
+            <span class="lat-total num" data-total="lfa">50.5 ms</span>
+          </div>
+        </div>
+        <ul class="lat-legend">
+          <li><i class="k-venc"></i>SAR VAE encoder</li>
+          <li><i class="k-dit"></i>DiT path</li>
+          <li><i class="k-vdec"></i>EO VAE decoder</li>
+          <li><i class="k-pix"></i>Pixel adapters + PiT decoder</li>
+        </ul>
+      </div>
+      <figcaption class="cap"><details class="fold"><summary><span id="lat-cap-s">At 512 × 512 the VAE takes <b>121.6 of 159.4 ms</b> of a ReFlowSET pass. A complete SPACE-SET pass takes 50.5 ms.</span> <span class="fold-k">Details</span></summary><div class="fold-b" id="lat-cap-b"><p>Single-pass GPU latency on one RTX A6000. Encoding the SAR image alone (48.2 ms) costs about as much as a complete SPACE-SET pass.</p></div></details></figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap">
+    <ol class="claims">
+      <li>
+        <h3>Staged pixel-space adaptation</h3>
+        <p><span class="tag ept">EPT</span> moves EO generation to pixels, <span class="tag spa">SPA</span> moves SAR conditioning, and <span class="tag lfa">LFA</span> adapts the result to one and two steps.</p>
+      </li>
+      <li>
+        <h3>One curriculum, shared by every phase</h3>
+        <p>Flow learning with representation alignment, then perceptual learning, then adversarial refinement.</p>
+      </li>
+      <li>
+        <h3>Two steps, measured</h3>
+        <p>Best FID and DISTS on QXS-SAROPT at two steps. The one-step model runs <span class="num">76.07×</span> faster than ReFlowSET.</p>
+      </li>
+    </ol>
+  </div>
+
+  <div class="wide sub">
+    <div class="sub-head wrap-left">
+      <h3>Per-frame latency, replayed at its measured speed</h3>
+      <p class="small">Every diffusion and flow model in the comparison, on one 512 × 512 SAR2Opt tile.</p>
+    </div>
+    <div class="plate race" id="race">
+      <div class="race-side">
+        <figure class="race-in">
+          <img src="assets/img/qual/s2o_d/sar.webp" width="512" height="512" loading="lazy" alt="SAR input tile showing an airport apron.">
+          <figcaption>Input SAR</figcaption>
+        </figure>
+        <button class="btn" type="button" id="race-go"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Replay in real time</span></button>
+        <p class="race-clock num" id="race-clock" aria-live="off">4.60 s</p>
+      </div>
+      <ol class="lanes" id="lanes">
+        <li class="lane ours" data-ms="51.86" data-nfe="1"><span class="lane-name">SPACE-SET<small>1 step</small></span><span class="lane-track"><span class="lane-bar"></span><span class="lane-time num">51.86 ms</span></span><span class="lane-nfe num"><b>1</b> NFE</span><span class="lane-x num">76.07×</span><img class="lane-out" src="assets/img/qual/s2o_d/ours1.webp" width="512" height="512" loading="lazy" alt="SPACE-SET one-step output."></li>
+        <li class="lane ours" data-ms="103.33" data-nfe="2"><span class="lane-name">SPACE-SET<small>2 steps</small></span><span class="lane-track"><span class="lane-bar"></span><span class="lane-time num">103.33 ms</span></span><span class="lane-nfe num"><b>2</b> NFE</span><span class="lane-x num">38.18×</span><img class="lane-out" src="assets/img/qual/s2o_d/ours2.webp" width="512" height="512" loading="lazy" alt="SPACE-SET two-step output."></li>
+        <li class="lane" data-ms="157.80" data-nfe="1"><span class="lane-name">E3Diff<small>GRSL'24</small></span><span class="lane-track"><span class="lane-bar"></span><span class="lane-time num">157.80 ms</span></span><span class="lane-nfe num"><b>1</b> NFE</span><span class="lane-x num">25.00×</span><img class="lane-out" src="assets/img/qual/s2o_d/e3diff.webp" width="512" height="512" loading="lazy" alt="E3Diff output."></li>
+        <li class="lane" data-ms="1280.59" data-nfe="50"><span class="lane-name">SD2.1 fine-tune<small>CVPR'22</small></span><span class="lane-track"><span class="lane-bar"></span><span class="lane-time num">1,280.59 ms</span></span><span class="lane-nfe num"><b>50</b> NFE</span><span class="lane-x num">3.08×</span><img class="lane-out" src="assets/img/qual/s2o_d/sd21.webp" width="512" height="512" loading="lazy" alt="SD2.1 fine-tune output."></li>
+        <li class="lane" data-ms="1291.12" data-nfe="50"><span class="lane-name">C-DiffSET<small>TCSVT'26</small></span><span class="lane-track"><span class="lane-bar"></span><span class="lane-time num">1,291.12 ms</span></span><span class="lane-nfe num"><b>50</b> NFE</span><span class="lane-x num">3.06×</span><img class="lane-out" src="assets/img/qual/s2o_d/cdiffset.webp" width="512" height="512" loading="lazy" alt="C-DiffSET output."></li>
+        <li class="lane ref" data-ms="3945.03" data-nfe="100"><span class="lane-name">ReFlowSET<small>GRSL'26 · backbone</small></span><span class="lane-track"><span class="lane-bar"></span><span class="lane-time num">3,945.03 ms</span></span><span class="lane-nfe num"><b>100</b> NFE</span><span class="lane-x num">1.00×</span><img class="lane-out" src="assets/img/qual/s2o_d/reflowset.webp" width="512" height="512" loading="lazy" alt="ReFlowSET output."></li>
+        <li class="lane" data-ms="4601.45" data-nfe="200"><span class="lane-name">cBBDM<small>GRSL'25</small></span><span class="lane-track"><span class="lane-bar"></span><span class="lane-time num">4,601.45 ms</span></span><span class="lane-nfe num"><b>200</b> NFE</span><span class="lane-x num">0.86×</span><img class="lane-out" src="assets/img/qual/s2o_d/cbbdm.webp" width="512" height="512" loading="lazy" alt="cBBDM output."></li>
+      </ol>
+      <div class="cap race-cap"><details class="fold"><summary><span>The replay plays back the paper's measured latencies. Nothing is computed in your browser.</span> <span class="fold-k">Details</span></summary><div class="fold-b"><p>Latency and speedup relative to ReFlowSET are the paper's measurements on SAR2Opt at 512 × 512 with batch size one on a single A6000. The images are stored test outputs for this tile. GAN baselines are left out, as in the paper's efficiency comparison.</p></div></details></div>
+    </div>
+  </div>
+</section>

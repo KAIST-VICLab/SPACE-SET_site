@@ -1,0 +1,112 @@
+<section class="sec" id="results">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Results</h2>
+      <p class="lede">On QXS-SAROPT the two-step model leads on four of five quality metrics, with 2 network evaluations instead of ReFlowSET's 100. On SAR2Opt both low-step models improve on ReFlowSET in every metric except FID.</p>
+    </div>
+  </div>
+
+  <div class="wide">
+    <div class="res-top">
+      <figure class="sheet">
+        <div class="res-fig-head">
+          <h3>Quality on QXS-SAROPT</h3>
+          <ul class="sc-legend sc-legend-static">
+            <li><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="#8A96A6"/></svg>GAN</li>
+            <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.500 12 7 7 12.500 2 7Z" fill="#35527A"/></svg>Diffusion / flow</li>
+            <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.500 12 7 7 12.500 2 7Z" fill="#7B8EA8"/></svg>SET foundation model</li>
+            <li><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .5 8.700 5 13.500 5.200 9.800 8.200 11 12.800 7 10.200 3 12.800 4.200 8.200.5 5.200 5.300 5Z" fill="#DB1F4B"/></svg>SPACE-SET</li>
+          </ul>
+        </div>
+        <div class="chart" id="ch-scatter"></div>
+        <figcaption class="cap"><details class="fold"><summary><span>FID against DISTS for every method in the table. Better is up and to the right.</span> <span class="fold-k">Details</span></summary><div class="fold-b"><p>Plotted from the table values. Both axes are piecewise: the shaded upper-right region (FID below 25, DISTS below 0.26) is stretched.</p></div></details></figcaption>
+      </figure>
+      <div class="res-side">
+        <ul class="kpis">
+          <li><span>FID, 2 steps</span><b class="num">15.5</b><small>ReFlowSET <span class="num">19.1</span> with 100 NFE</small></li>
+          <li><span>DISTS, 2 steps</span><b class="num">0.212</b><small>ReFlowSET <span class="num">0.231</span></small></li>
+          <li><span>Latency, 1 step</span><b class="num">51.86 ms</b><small><span class="num">76.07×</span> faster than ReFlowSET</small></li>
+        </ul>
+        <div class="small"><details class="fold"><summary><span>On SAR2Opt the low-step FID (80.3 and 76.9) stays above ReFlowSET's 66.3.</span> <span class="fold-k">Details</span></summary><div class="fold-b"><p>The paper attributes part of this to the data sensitivity of pixel-space adaptation: SAR2Opt offers 1,450 training pairs against 16,001 for QXS-SAROPT, at a higher resolution. It states this as a hypothesis.</p></div></details></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide sub-s">
+    <div class="sheet res-table" id="res-table">
+      <div class="res-table-head">
+        <h3>Full comparison</h3>
+        <div class="seg" role="group" aria-label="Dataset for the quality columns" id="res-ds">
+          <button type="button" aria-pressed="true" data-ds="qxs">QXS-SAROPT</button>
+          <button type="button" aria-pressed="false" data-ds="s2o">SAR2Opt</button>
+        </div>
+      </div>
+      <p class="ds-soon" id="ds-soon" hidden></p>
+      <div class="tbl-wrap">
+        <table class="tbl" id="main-table">
+          <caption class="vh">SAR-to-EO translation quality and inference efficiency</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="l"><button type="button" data-sort="idx">Method</button></th>
+              <th scope="col"><button type="button" data-sort="fid">FID ↓</button></th>
+              <th scope="col"><button type="button" data-sort="dists">DISTS ↓</button></th>
+              <th scope="col"><button type="button" data-sort="lpips">LPIPS ↓</button></th>
+              <th scope="col"><button type="button" data-sort="ssim">SSIM ↑</button></th>
+              <th scope="col"><button type="button" data-sort="psnr">PSNR ↑</button></th>
+              <th scope="col" class="sepc"><button type="button" data-sort="steps">Steps</button></th>
+              <th scope="col"><button type="button" data-sort="nfe">NFE ↓</button></th>
+              <th scope="col"><button type="button" data-sort="params">Params (M)</button></th>
+              <th scope="col"><button type="button" data-sort="ms">ms ↓</button></th>
+              <th scope="col"><button type="button" data-sort="speedup">Speedup ↑</button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="cap" id="res-cap"><details class="fold"><summary><span><b>Bold</b> is best and <u>underlined</u> second best in each column. Select a column header to sort.</span> <span class="fold-k">Details</span></summary><div class="fold-b"><p>Ranks are computed over all rows; the efficiency columns are ranked without the GAN baselines, as in the paper. Efficiency is measured on SAR2Opt at 512 × 512 with batch size one on a single A6000, and speedup is relative to ReFlowSET. EPT and SPA are intermediate checkpoints that precede the final LFA models.</p></div></details></div>
+    </div>
+  </div>
+
+  <div class="wide sub-s">
+    <div class="sx-links">
+      <a class="sx-link" href="#sx-blur"><span class="tag supp">Supp.</span><span>PSNR and SSIM reward blur</span></a>
+      <a class="sx-link" href="#sx-dynamics"><span class="tag supp">Supp.</span><span>Training dynamics</span></a>
+      <a class="sx-link" href="#sx-limits"><span class="tag supp">Supp.</span><span>Limitations</span></a>
+    </div>
+  </div>
+
+  <div class="wide sub">
+    <div class="sub-head wrap-left">
+      <h3>Compare any model with SPACE-SET, scene by scene</h3>
+      <p class="small">Pick a scene and a model, then drag the divider.</p>
+    </div>
+    <div class="plate viewer" id="viewer">
+      <div class="vw-scenes" id="vw-scenes" role="group" aria-label="Scene"></div>
+      <div class="vw-main">
+        <div class="vw-refs">
+          <figure class="vw-ref"><div class="zm"><img id="vw-sar" alt="Input SAR" width="512" height="512"></div><figcaption>Input SAR</figcaption></figure>
+          <figure class="vw-ref"><div class="zm"><img id="vw-gt" alt="Reference EO" width="512" height="512"></div><figcaption>Reference EO</figcaption></figure>
+        </div>
+        <div class="vw-cmp">
+          <div class="reveal" id="vw-reveal" style="--p:50%">
+            <div class="zm zm-fill"><img class="rv-b" id="vw-b" alt="" width="512" height="512"></div>
+            <div class="zm zm-fill rv-a"><img id="vw-a" alt="" width="512" height="512"></div>
+            <span class="rv-lab rv-lab-a" id="vw-a-lab"></span>
+            <span class="rv-lab rv-lab-b" id="vw-b-lab"></span>
+            <span class="rv-line" aria-hidden="true"><span class="rv-knob"><svg viewBox="0 0 20 20"><path d="M7.5 5 3 10l4.500 5M12.500 5 17 10l-4.500 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+            <input class="rv-range" id="vw-range" type="range" min="0" max="100" step="0.5" value="50" aria-label="Position of the divider between the two models">
+          </div>
+          <div class="vw-ctl">
+            <div class="seg" role="group" aria-label="Image on the right" id="vw-right"></div>
+            <button type="button" class="btn ghost vw-zoom" id="vw-zoom" aria-pressed="false" hidden>Zoom into the paper's crop</button>
+          </div>
+        </div>
+        <div class="vw-side">
+          <p class="vw-side-t">Left image</p>
+          <div class="vw-methods" id="vw-methods" role="group" aria-label="Model shown on the left"></div>
+        </div>
+      </div>
+      <p class="cap" id="vw-cap"></p>
+    </div>
+  </div>
+</section>

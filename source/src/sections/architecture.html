@@ -1,0 +1,144 @@
+<section class="sec" id="architecture">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Inside the converted generator</h2>
+      <p class="lede">Two pixel adapters, eight dual-stream and sixteen shared DiT blocks, and a four-block PiT decoder that keeps 16-dimensional features for every pixel. <span class="tag supp">Supplementary figures</span></p>
+    </div>
+  </div>
+
+  <div class="wide">
+    <div class="sheet arch tracer" id="arch-a" data-tracer>
+      <div class="arch-head">
+        <div class="tr-ctl">
+          <button type="button" class="btn tr-play" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Trace one forward pass</span></button>
+          <span class="jr-count num tr-count" aria-live="polite"></span>
+        </div>
+        <ul class="arch-legend" aria-label="Colors">
+          <li><i class="k-eo"></i>EO stream</li>
+          <li><i class="k-sar"></i>SAR stream</li>
+          <li><i class="k-pix"></i>Pixel space</li>
+          <li><i class="k-time"></i>Flow-time condition</li>
+        </ul>
+        <div class="shape-pick">
+          <span id="shape-lab">Tensor shapes</span>
+          <div class="seg" role="group" aria-labelledby="shape-lab" id="shape-pick">
+            <button type="button" aria-pressed="true" data-shape="sym">Symbols</button>
+            <button type="button" aria-pressed="false" data-shape="256">256 × 256</button>
+            <button type="button" aria-pressed="false" data-shape="512">512 × 512</button>
+          </div>
+        </div>
+      </div>
+<!--#diagram name="arch_overall"-->
+      <ol class="tr-steps tr-steps-a">
+        <li><button type="button" data-step="1" aria-pressed="false"><b>Tokenize both images</b><span>Each pixel adapter turns a 16 × 16 patch into one 1024-dimensional token, so each stream holds \(N=(H/16)(W/16)\) tokens. No VAE is involved.</span></button></li>
+        <li><button type="button" data-step="2" aria-pressed="false"><b>Dual-stream DiT, 8 blocks</b><span>EO and SAR tokens keep separate parameters and meet only in joint attention. The time embedding \(\mathbf e_t\) modulates both streams.</span></button></li>
+        <li><button type="button" data-step="3" aria-pressed="false"><b>Shared DiT, 16 blocks</b><span>The two token sets are concatenated into one sequence of \(2N\) tokens and processed by a single stream.</span></button></li>
+        <li><button type="button" data-step="4" aria-pressed="false"><b>Condition the pixel decoder</b><span>Only the EO tokens are kept, \(\mathbf C=\mathbf H\). With the time embedding added, \(\mathrm{SiLU}(\mathbf C_{ij}+\mathbf e_t)\) conditions every PiT block.</span></button></li>
+        <li><button type="button" data-step="5" aria-pressed="false"><b>Embed pixels, inject SAR detail</b><span>The noisy EO image is embedded pixel by pixel. A small CNN adds SAR features, scaled by a learned gate \(g(t)\) and switched off when the SAR condition is dropped: \(\mathbf F_t=\mathcal B_\zeta(\x_t^e)+c\,g(t)\,\mathcal C_\xi(\tilde\x^s)\).</span></button></li>
+        <li><button type="button" data-step="6" aria-pressed="false"><b>PiT decoder and heads</b><span>Four PiT blocks refine 16-dimensional pixel features. The RGB head outputs the clean-image prediction \(\hat\x^e\); the variance head outputs \(q_v\), used in training and for the uncertainty maps.</span></button></li>
+      </ol>
+      <p class="tr-desc" aria-live="polite" data-hint="Press play, or pick a step to see what it does."></p>
+      <div class="cap"><details class="fold"><summary><span>The fully converted generator, redrawn from the paper's supplementary figure.</span> <span class="fold-k">Details</span></summary><div class="fold-b"><p>\(c\in\{0,1\}\) marks whether the SAR condition is kept; with \(c=0\) the SAR tokens are replaced by a null condition. \(\tilde\x^s\) is the speckle-augmented SAR input in training and equals \(\x^s\) otherwise. The numeric shapes follow from \(N=(H/16)(W/16)\) for the two image sizes used in the paper. Thumbnails show one QXS-SAROPT scene from the uncertainty figure: its SAR input, the two-step output and the predicted variance; the noisy EO thumbnail is an illustration.</p></div></details></div>
+    </div>
+  </div>
+
+  <div class="wide sub-s">
+    <div class="sx-links">
+      <a class="sx-link" href="#sx-gate"><span class="tag supp">Supp.</span><span>Learned SAR detail gate</span></a>
+      <a class="sx-link" href="#sx-patch"><span class="tag supp">Supp.</span><span>Larger patches</span></a>
+      <a class="sx-link" href="#ablations" data-abl-go="decoder"><span class="tag supp">Supp.</span><span>Pixel decoder comparison</span></a>
+    </div>
+  </div>
+
+  <div class="wide sub-s">
+    <div class="sx-list">
+    <details class="sx" id="arch-blocks">
+      <summary>
+        <span class="sx-h"><b>The three blocks, layer by layer</b><span>Dual-stream DiT, shared DiT and PiT blocks, with every layer and its size.</span></span>
+        <span class="sx-k">3 diagrams</span>
+      </summary>
+      <div class="sx-b">
+    <p class="cap">Data moves top to bottom. Amber parts come from the time embedding.</p>
+    <div class="blocks">
+      <article class="sheet blk tracer" id="blk-b" data-tracer style="--bw:560">
+        <header class="blk-head">
+          <div><h4>(b) Dual-stream DiT block <span class="num">×8</span></h4><p>Separate EO and SAR parameters, joint attention</p></div>
+          <button type="button" class="ib tr-play" aria-pressed="false" aria-label="Walk through the dual-stream block"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        </header>
+<!--#diagram name="arch_blocks" arg="b"-->
+        <ol class="tr-steps">
+          <li><button type="button" data-step="1" aria-pressed="false"><b>Modulation from flow time</b><span>In each stream, \(\mathbf e_t\) passes through SiLU and a linear layer (1024→3072) to give a shift \(\mu\), a scale \(\sigma\) and a gate \(\alpha\).</span></button></li>
+          <li><button type="button" data-step="2" aria-pressed="false"><b>Normalize, scale and shift</b><span>LayerNorm, then \((1+\sigma)\odot\mathbf y+\mu\) with that stream's parameters.</span></button></li>
+          <li><button type="button" data-step="3" aria-pressed="false"><b>One fused projection</b><span>A single linear layer (1024→8576) produces the attention inputs (3072) and the MLP inputs (5504) together.</span></button></li>
+          <li><button type="button" data-step="4" aria-pressed="false"><b>Joint attention</b><span>Q, K and V of both streams are concatenated, attended over all \(2N\) tokens and split back. This is where EO and SAR exchange information.</span></button></li>
+          <li><button type="button" data-step="5" aria-pressed="false"><b>SwiGLU beside attention</b><span>The MLP half goes through SwiGLU, 5504 down to 2752, in parallel with attention.</span></button></li>
+          <li><button type="button" data-step="6" aria-pressed="false"><b>Merge</b><span>Attention output (1024) and MLP output (2752) are concatenated and projected back to 1024.</span></button></li>
+          <li><button type="button" data-step="7" aria-pressed="false"><b>Gate and residual</b><span>The update is scaled by \(\alpha\) and added to the stream's input tokens.</span></button></li>
+        </ol>
+        <p class="tr-desc" aria-live="polite" data-hint="Pick a step to see which layers it covers."></p>
+      </article>
+
+      <article class="sheet blk tracer" id="blk-c" data-tracer style="--bw:352">
+        <header class="blk-head">
+          <div><h4>(c) Shared DiT block <span class="num">×16</span></h4><p>One stream over EO and SAR tokens</p></div>
+          <button type="button" class="ib tr-play" aria-pressed="false" aria-label="Walk through the shared block"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        </header>
+<!--#diagram name="arch_blocks" arg="c"-->
+        <ol class="tr-steps">
+          <li><button type="button" data-step="1" aria-pressed="false"><b>Modulation from flow time</b><span>SiLU and a linear layer (1024→3072) turn \(\mathbf e_t\) into \(\mu\), \(\sigma\) and \(\alpha\).</span></button></li>
+          <li><button type="button" data-step="2" aria-pressed="false"><b>Normalize, scale and shift</b><span>LayerNorm without affine parameters, then \((1+\sigma)\odot\mathbf y+\mu\).</span></button></li>
+          <li><button type="button" data-step="3" aria-pressed="false"><b>One fused projection</b><span>Linear 1024→8576: 3072 for Q, K, V and 5504 for the MLP.</span></button></li>
+          <li><button type="button" data-step="4" aria-pressed="false"><b>Self-attention</b><span>Over all \(2N\) tokens with 16 heads of width 64, RMSNorm on Q and K, and 2D RoPE.</span></button></li>
+          <li><button type="button" data-step="5" aria-pressed="false"><b>SwiGLU</b><span>The MLP features split into \(M_g\) and \(M_v\); the output is \(\mathrm{SiLU}(M_g)\odot M_v\).</span></button></li>
+          <li><button type="button" data-step="6" aria-pressed="false"><b>Merge</b><span>1024 + 2752 channels, projected back to 1024.</span></button></li>
+          <li><button type="button" data-step="7" aria-pressed="false"><b>Gate and residual</b><span>Scaled by \(\alpha\) and added to the block input.</span></button></li>
+        </ol>
+        <p class="tr-desc" aria-live="polite" data-hint="Pick a step to see which layers it covers."></p>
+      </article>
+
+      <article class="sheet blk tracer" id="blk-d" data-tracer style="--bw:450">
+        <header class="blk-head">
+          <div><h4>(d) PiT block <span class="num">×4</span></h4><p>Attention across patches, refinement per pixel</p></div>
+          <button type="button" class="ib tr-play" aria-pressed="false" aria-label="Walk through the PiT block"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        </header>
+<!--#diagram name="arch_blocks" arg="d"-->
+        <ol class="tr-steps">
+          <li><button type="button" data-step="1" aria-pressed="false"><b>Per-pixel modulation</b><span>\(\mathrm{SiLU}(\mathbf C_{ij}+\mathbf e_t)\) is expanded by a linear layer to 16384 values and reshaped to 256 × 64: \(\sigma_1,\mu_1,\sigma_2,\mu_2\) for each of the patch's 256 pixels.</span></button></li>
+          <li><button type="button" data-step="2" aria-pressed="false"><b>Compress each patch to a token</b><span>After RMSNorm, the 256 pixels × 16 channels of a patch are flattened and projected to one 1024-dimensional token.</span></button></li>
+          <li><button type="button" data-step="3" aria-pressed="false"><b>Attention across patches</b><span>Self-attention over the \(N\) patch tokens, 16 heads of width 64, with RMSNorm on Q and K and 2D RoPE.</span></button></li>
+          <li><button type="button" data-step="4" aria-pressed="false"><b>Back to pixels</b><span>Expanded to 256 × 16, scaled and shifted with \(\sigma_1,\mu_1\), and added to the input pixel tokens.</span></button></li>
+          <li><button type="button" data-step="5" aria-pressed="false"><b>Refine every pixel</b><span>RMSNorm, a pixel MLP (16→64, GELU, →16), scale and shift with \(\sigma_2,\mu_2\), and a second residual.</span></button></li>
+        </ol>
+        <p class="tr-desc" aria-live="polite" data-hint="Pick a step to see which layers it covers."></p>
+      </article>
+    </div>
+      </div>
+    </details>
+    <details class="sx" id="arch-more">
+      <summary>
+        <span class="sx-h"><b>The paper's own architecture figures</b><span>The two supplementary figures these diagrams were redrawn from.</span></span>
+        <span class="sx-k">2 figures</span>
+      </summary>
+      <div class="sx-b">
+      <div class="sheet arch" id="arch">
+        <div class="arch-head">
+          <div class="seg" role="tablist" aria-label="Figure" id="arch-tabs">
+            <button type="button" role="tab" aria-selected="true" data-src="assets/fig/arch_generator.svg" data-ar="1092/472" data-cap="a">Overall generator</button>
+            <button type="button" role="tab" aria-selected="false" data-src="assets/fig/arch_blocks.svg" data-ar="1277/784" data-cap="b">DiT and PiT blocks</button>
+          </div>
+          <div class="arch-zoom" role="group" aria-label="Zoom">
+            <button type="button" class="ib" id="arch-out" aria-label="Zoom out">−</button>
+            <span class="num" id="arch-pct">100%</span>
+            <button type="button" class="ib" id="arch-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div class="arch-view" id="arch-view" tabindex="0" aria-label="Architecture figure, scroll to pan">
+          <img id="arch-img" src="assets/fig/arch_generator.svg" width="1092" height="472" loading="lazy" alt="Overall generator: SAR and EO pixel adapters, dual-stream and shared DiT blocks, timestep-gated SAR detail injection and the PiT pixel decoder with RGB and variance heads.">
+        </div>
+        <p class="cap" id="arch-cap">The fully converted SPA generator. The dashed box is the timestep-gated SAR detail-injection branch. The variance head is used in training and for the uncertainty maps above, and is omitted in standard inference.</p>
+      </div>
+      </div>
+    </details>
+    </div>
+  </div>
+</section>

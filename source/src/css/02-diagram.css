@@ -1,0 +1,94 @@
+/* ---------- diagram system: fixed unit space scaled by container width ---------- */
+.dia-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
+.dia{container-type:inline-size;position:relative;width:100%;min-width:var(--minw,780px);aspect-ratio:var(--W)/var(--H)}
+.dia-stage{position:absolute;inset:0;--u:calc(100cqw / var(--W))}
+.dia-wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.dn,.dt{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u))}
+.dn{height:calc(var(--h)*var(--u));font-size:calc(var(--fs,13.5)*var(--u));line-height:1.16;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dt{font-size:calc(var(--fs,12)*var(--u));line-height:1.25}
+.dt-c{text-align:center}.dt-r{text-align:right}
+.dia .katex{font-size:1.1em}
+
+/* modules */
+.mod{background:#F6F8FA;border:calc(1.4*var(--u)) solid var(--phase,var(--base));border-radius:calc(9*var(--u));color:var(--ink);gap:calc(1.5*var(--u));transition:border-color .45s var(--ease),background .45s var(--ease)}
+.mod > b{font-weight:680;font-stretch:98%;white-space:nowrap}
+.mod > span{font-size:.88em;color:var(--ink-2);white-space:nowrap}
+.mod.pix{background:#fff}
+.mod.vae{background:#E9EFF7;border-color:#6C8BB5}
+.mod.dit{background:#F2F5F8}
+/* trapezoids for VAE encoders / decoders: border drawn as a clipped backing layer */
+.mod.trap{border:0;background:#6C8BB5;border-radius:0;clip-path:polygon(0 0,100% 15%,100% 85%,0 100%)}
+.mod.trap.dec{clip-path:polygon(0 15%,100% 0,100% 100%,0 85%)}
+.mod.trap::before{content:"";position:absolute;inset:calc(1.4*var(--u));background:#E9EFF7;clip-path:inherit;z-index:0}
+.mod.trap > b,.mod.trap > span{position:relative;z-index:1}
+.slot{pointer-events:none}
+.grp{background:color-mix(in srgb,var(--phase,var(--base)) 6%,#fff);border:calc(1.2*var(--u)) dashed color-mix(in srgb,var(--phase,var(--base)) 55%,#fff);border-radius:calc(12*var(--u));transition:background .45s,border-color .45s}
+.grp-t{font-weight:680;font-stretch:96%;color:var(--ink-2)}
+.op{border-radius:50%;background:#fff;border:calc(1.4*var(--u)) solid var(--phase,var(--base));font-size:calc(13*var(--u));transition:border-color .45s}
+.band{background:#DCEAF9;border:calc(1.2*var(--u)) dashed #7FA6D6;border-radius:calc(12*var(--u))}
+.band-lab{color:#2D5C93;font-weight:640}
+.teach{background:#fff;border-style:dashed}
+.teach.t-ept{border-color:var(--ept)}
+.teach.t-spa{border-color:var(--spa)}
+
+/* thumbnails */
+.th{border-radius:calc(7*var(--u));overflow:hidden;background:#0d141c;box-shadow:0 0 0 calc(1.2*var(--u)) #16202b2e}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th .grain{position:absolute;inset:0;background-image:radial-gradient(#fff 0.6px,transparent 0.7px),radial-gradient(#000 0.6px,transparent 0.7px);background-size:3px 3px,4px 4px;background-position:0 0,1px 2px;opacity:.55;mix-blend-mode:overlay}
+.th .noisy{filter:contrast(.75) saturate(.8)}
+.th-cap{color:var(--ink-2);font-size:calc(12*var(--u));font-weight:560}
+.th-out{background:#EDF1F5}
+.th-out .ph{position:absolute;inset:0;display:grid;place-items:center;background:#EDF1F5;color:var(--ink-3);font-size:calc(10.5*var(--u));line-height:1.25;font-weight:560}
+.io{font-weight:640;color:var(--ink);font-size:calc(13.5*var(--u))}
+.io small{display:block;font-weight:480;color:var(--ink-2);font-size:.84em;margin-top:calc(1*var(--u))}
+.note{color:var(--ink-2);font-weight:520}
+.note-new{color:var(--signal);font-weight:640}
+.gen > b{font-weight:740;font-stretch:108%;font-size:1.1em}
+.gen > span{color:var(--ink-2);font-weight:520;margin-left:.35em}
+
+/* icons on modules */
+.ic{position:absolute;width:calc(15*var(--u,1px));height:calc(17*var(--u,1px));top:calc(-9*var(--u,1px));right:calc(-6*var(--u,1px));z-index:3;filter:drop-shadow(0 0 calc(1.5*var(--u,1px)) #fff) drop-shadow(0 0 calc(1.5*var(--u,1px)) #fff)}
+.ic-fire{fill:#E8452C}
+.ic-snow{fill:#3A84E0}
+.mod.trap .ic{top:calc(6*var(--u));right:calc(7*var(--u))}
+.mod.trap.enc .ic{right:auto;left:calc(7*var(--u))}
+.ring{position:absolute;inset:calc(-5*var(--u));border:calc(1.6*var(--u)) dashed var(--signal);border-radius:calc(12*var(--u));pointer-events:none;animation:ring 1.6s ease-in-out infinite alternate}
+.ring i{position:absolute;left:50%;bottom:calc(-9*var(--u));transform:translateX(-50%);font-style:normal;font-size:calc(9.5*var(--u));font-weight:700;letter-spacing:.02em;background:var(--signal);color:#fff;padding:calc(1*var(--u)) calc(5*var(--u));border-radius:calc(4*var(--u));line-height:1.3}
+@keyframes ring{from{opacity:.55}to{opacity:1}}
+
+/* chips */
+.chip{border-radius:calc(6*var(--u));font-size:calc(12*var(--u));font-weight:620;white-space:nowrap;flex-direction:row;gap:.3em;background:var(--c);color:var(--ci)}
+.l-flow{--c:var(--l-flow);--ci:var(--l-flow-ink)}
+.l-repa{--c:var(--l-repa);--ci:var(--l-repa-ink)}
+.l-perc{--c:var(--l-perc);--ci:var(--l-perc-ink)}
+.l-gan{--c:var(--l-gan);--ci:var(--l-gan-ink)}
+.l-cpd{--c:var(--l-cpd);--ci:var(--l-cpd-ink)}
+.l-teach{--c:var(--l-teach);--ci:var(--l-teach-ink)}
+
+/* wires */
+.dw-l{fill:none;stroke:var(--wc,var(--ink));stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .45s var(--ease)}
+.dw-h{fill:var(--wc,var(--ink));transition:fill .45s var(--ease)}
+.dw-p{fill:none;stroke:var(--pc,#fff);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 94;stroke-dashoffset:100;animation:pulse 2.8s linear infinite;animation-delay:calc(var(--i)*-.37s);opacity:.9}
+@keyframes pulse{to{stroke-dashoffset:0}}
+.dash .dw-l{stroke-dasharray:5 5}
+.w-ink{--wc:#3A4A5E;--pc:#9FB3C8}
+.w-main{--wc:var(--phase,var(--base));--pc:color-mix(in srgb,var(--phase,var(--base)) 30%,#fff)}
+.w-main .dw-l{stroke-width:1.8}
+.w-joint{--wc:var(--ink-3)}
+.w-loss{--wc:var(--ink-3)}
+.w-loss .dw-l{stroke-dasharray:2 4}
+.w-cpd{--wc:var(--spa)}
+.w-cpd .dw-l{stroke-dasharray:4 4;stroke-width:1.8}
+.w-new{--wc:var(--signal)}
+.w-teach{--wc:var(--lfa)}
+.w-teach .dw-l{stroke-dasharray:4 4}
+.w-loop{--wc:var(--lfa);--pc:#F2D38F}
+.w-reuse{--wc:var(--spa);--pc:#CDB8EE}
+.reuse-lab{color:var(--spa-ink);font-weight:640;font-size:calc(12*var(--u))}
+.loop-lab > span{color:var(--ink-3);margin-left:.4em}
+
+/* ---------- stop-driven visibility (shared by every stepper) ---------- */
+[data-stop] [data-in]{opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s linear .35s}
+[data-stop="0"] [data-in~="0"],[data-stop="1"] [data-in~="1"],[data-stop="2"] [data-in~="2"],[data-stop="3"] [data-in~="3"],[data-stop="4"] [data-in~="4"],[data-stop="5"] [data-in~="5"],[data-stop="6"] [data-in~="6"],[data-stop="7"] [data-in~="7"],[data-stop="8"] [data-in~="8"]{opacity:1;visibility:visible;transition:opacity .5s var(--ease) .1s,visibility 0s}
+
+@media (prefers-reduced-motion:reduce){.dw-p{display:none}.ring{animation:none}}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPACE-SET social card</title>
+<style>
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;src:url(../../assets/fonts/archivo-latin-wdth-normal.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px}
+body{background:#131B25;color:#F3F5F8;font-family:Archivo,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 404px;gap:52px;padding:60px 60px 60px 64px;align-items:center}
+.mark{display:block;width:560px;height:auto;margin-left:-6px}
+.title{margin-top:26px;font-size:29px;line-height:1.2;font-weight:620;font-stretch:104%;color:#F3F5F8}
+.lede{margin-top:20px;font-size:22px;line-height:1.35;color:#A9B6C5;font-weight:440}
+.title,.lede{text-wrap:balance}
+.title{hyphens:none;word-break:keep-all}
+.who{margin-top:34px;font-size:22px;color:#D5DCE5;font-weight:560}
+.who small{display:block;margin-top:6px;font-size:19px;color:#8D9BAC;font-weight:460}
+.fig{position:relative;width:404px;height:510px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px #ffffff22}
+.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fig .a{clip-path:inset(0 54% 0 0)}
+.fig i{position:absolute;top:0;bottom:0;left:46%;width:3px;background:#fff}
+.lab{position:absolute;top:14px;padding:5px 10px;border-radius:8px;background:#131B25E0;font-size:16px;font-weight:640}
+.la{left:14px}.lb{right:14px}
+</style>
+</head>
+<body>
+<div>
+  <img class="mark" src="../../assets/logo/space-set-lockup-dark.svg" alt="SPACE-SET">
+  <p class="title">Staged Pixel-Space Adaptation of Conditioning and EO Generation for Low&#8209;Step SAR&#8209;to&#8209;EO Translation</p>
+  <p class="lede">A latent SAR-to-EO generator, converted to pixel space one pathway at a time. One or two sampling steps, no VAE at inference.</p>
+  <p class="who">Hyunseo Lee, Jeonghyeok Do, Munchurl Kim<small>KAIST</small></p>
+</div>
+<div class="fig">
+  <img src="../../assets/img/hero/airport_ours2.webp" alt="">
+  <img class="a" src="../../assets/img/hero/airport_sar.webp" alt="">
+  <i></i>
+  <span class="lab la">Input SAR</span><span class="lab lb">SPACE-SET, 2 steps</span>
+</div>
+</body>
+</html>

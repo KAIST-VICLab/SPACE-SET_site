@@ -1,0 +1,318 @@
+<section class="sec" id="supplementary">
+  <div class="wrap">
+    <div class="sec-head sec-head-row">
+      <div>
+        <h2>Supplementary</h2>
+        <p class="lede">Eleven experiments and notes from the paper's supplementary material, closed until you open them. Three more ablation tables are under <a href="#ablations" data-abl-go="order">Ablations</a>, and four more scenes are in the <a href="#viewer" data-scene-go="4">scene viewer</a>.</p>
+      </div>
+      <button type="button" class="btn ghost" data-sx-all aria-pressed="false"><span>Open all</span></button>
+    </div>
+
+    <!-- ===================== training signals ===================== -->
+    <div class="sx-group">
+      <h3>Training signals <small>3 items</small></h3>
+      <div class="sx-list">
+
+        <details class="sx" id="sx-flowtime">
+          <summary>
+            <span class="sx-h"><b>Why appearance losses wait until \(t\ge0.3\)</b><span>Predictions over flow time, gradient norms and gradient conflict behind the loss gate.</span></span>
+            <span class="sx-k">Image strip · 3 charts · table</span>
+          </summary>
+          <div class="sx-b">
+            <figure class="plate tsweep" id="tsweep">
+              <div class="film-rows">
+                <!--#diagram name="film" arg="tsweep|1|"-->
+                <!--#diagram name="film" arg="tsweep|2|"-->
+              </div>
+              <figcaption class="cap"><details class="fold"><summary><span>Clean-image predictions for two QXS-SAROPT scenes: coarse layout up to \(t=0.3\), fine detail at \(t=0.8\) and \(0.9\).</span> <span class="fold-k">Details</span></summary>
+                <div class="fold-b"><p>Frames between 0.3 and 0.8 are not part of the paper's figure. The weight under each frame is \(w_{\rm eff}(t)=\one[t\ge0.3]\,/\max(1-t,\,0.05)\).</p></div></details></figcaption>
+            </figure>
+            <div class="tri">
+              <figure class="sheet">
+                <h4>Gradient norm at the predicted image</h4>
+                <div class="chart" id="ch-gradnorm"></div>
+                <figcaption class="cap"><details class="fold"><summary><span>Near \(t=0\) the perceptual and adversarial gradients exceed the flow-matching gradient by one to two orders of magnitude.</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>Mean per-image L2 norm of each loss gradient with respect to \(\hat\x^e\), at 20k EPT updates on 4,352 QXS-SAROPT training pairs.</p></div></details></figcaption>
+              </figure>
+              <figure class="sheet">
+                <h4>How often a loss pulls against flow matching</h4>
+                <div class="chart" id="ch-negcos"></div>
+                <figcaption class="cap"><details class="fold"><summary><span>At \(t=0\) the adversarial gradient opposes flow matching in about half of the images. The perceptual one rarely does.</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>Share of images whose loss gradient has negative cosine with the flow-matching gradient.</p></div></details></figcaption>
+              </figure>
+              <figure class="sheet">
+                <h4>The resulting gate and weight</h4>
+                <div class="chart" id="ch-weight"></div>
+                <figcaption class="cap">Multiplier on the perceptual and adversarial losses: zero below \(\tau=0.3\), then \(1/(1-t)\), capped at 20 for \(t\ge0.95\). Flow matching stays on at every \(t\).</figcaption>
+              </figure>
+            </div>
+            <div class="abl-inline" data-abl="gate"></div>
+          </div>
+        </details>
+
+        <details class="sx" id="sx-pufm">
+          <summary>
+            <span class="sx-h"><b>Uncertainty maps from PUFM</b><span>Where the variance head marks SAR and the EO reference as disagreeing, on four test scenes.</span></span>
+            <span class="sx-k">Interactive · table</span>
+          </summary>
+          <div class="sx-b">
+            <div class="two">
+              <div class="eq">\[\Lo_{\rm PUFM}=\mathbb E\!\left[\sg[q_v]^{\beta}\Big(\frac{\ell_{\rm FM}}{q_v}+\log(2\pi q_v)\Big)\right],\qquad \beta=1\]</div>
+              <div class="sx-lead"><details class="fold"><summary><span>With \(\beta=1\) the reconstruction gradient equals plain flow matching, and the variance head still learns where the residual is large.</span> <span class="fold-k">Details</span></summary>
+                <div class="fold-b"><p>A pixel is therefore not down-weighted for being uncertain. The paper notes that this variance reflects modality ambiguity, misregistration or prediction error without separating them.</p></div></details></div>
+            </div>
+            <figure class="plate unc" id="unc">
+              <div class="unc-head">
+                <div class="seg" role="group" aria-label="Scene" id="unc-pick">
+                  <button type="button" aria-pressed="true" data-row="1">QXS-SAROPT, river bank</button>
+                  <button type="button" aria-pressed="false" data-row="2">QXS-SAROPT, pier</button>
+                  <button type="button" aria-pressed="false" data-row="3">SAR2Opt, river</button>
+                  <button type="button" aria-pressed="false" data-row="4">SAR2Opt, port</button>
+                </div>
+                <label class="unc-mix"><span>Overlay variance on the generated image</span><input type="range" id="unc-mix" min="0" max="100" value="0" step="1"></label>
+              </div>
+              <div class="unc-grid" id="unc-grid">
+                <figure class="ut" data-k="sar"><div class="ut-img"><img alt="SAR input" width="256" height="256" loading="lazy"></div><figcaption>SAR</figcaption></figure>
+                <figure class="ut" data-k="ref"><div class="ut-img"><img alt="Reference EO" width="256" height="256" loading="lazy"></div><figcaption>Reference EO</figcaption></figure>
+                <figure class="ut" data-k="gen"><div class="ut-img"><img alt="Generated EO, two-step LFA" width="256" height="256" loading="lazy"><img class="ut-over" alt="" width="256" height="256" loading="lazy"></div><figcaption>Generated EO <small>2-step LFA</small></figcaption></figure>
+                <figure class="ut" data-k="var"><div class="ut-img"><img alt="Predicted variance map" width="256" height="256" loading="lazy"></div><figcaption>Variance map <small>min–max normalized</small></figcaption></figure>
+              </div>
+              <figcaption class="cap"><details class="fold"><summary><span>In the boxed regions SAR and the reference EO disagree in structure, and the predicted variance is elevated.</span> <span class="fold-k">Details</span></summary>
+                <div class="fold-b"><p>Predicted variance \(q_v\) of the normalized flow residual for the second two-step prediction (\(t=0.5\)). Dark purple is low, yellow is high, normalized per image.</p></div></details></figcaption>
+            </figure>
+            <div class="abl-inline" data-abl="beta"></div>
+          </div>
+        </details>
+
+        <details class="sx" id="sx-cpd">
+          <summary>
+            <span class="sx-h"><b>What Context-Preserving Distillation preserves</b><span>SPA against a control trained without CPD, both compared with the EPT teacher on SAR tokens.</span></span>
+            <span class="sx-k">4 charts</span>
+          </summary>
+          <div class="sx-b">
+            <div class="sx-lead"><details class="fold"><summary><span>Both models are measured against the frozen 60k EPT teacher, on SAR tokens from the last dual-stream block.</span> <span class="fold-k">Details</span></summary>
+              <div class="fold-b"><p>The control also replaces the SAR VAE encoder but trains without CPD, joint optimization or PUFM (the Baseline row of the SPA supervision ablation).</p></div></details></div>
+            <div class="quad">
+              <figure class="sheet">
+                <h4>Token values follow the teacher</h4>
+                <div class="chart" id="ch-mse"></div>
+                <figcaption class="cap"><details class="fold"><summary><span>The control drifts away again after 70k. SPA keeps closing in (0.87 against 7.41 at 120k).</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>Token MSE to the teacher at \(t=0.25\) on 24 matched QXS scenes. Lower is better.</p></div></details></figcaption>
+              </figure>
+              <figure class="sheet">
+                <h4>So do relations between patches</h4>
+                <div class="chart" id="ch-cka"></div>
+                <figcaption class="cap"><details class="fold"><summary><span>Linear CKA over 256 spatial patches within each scene: 0.838 against 0.487 at 120k.</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>Higher is better. Bands are 95% scene-bootstrap intervals.</p></div></details></figcaption>
+              </figure>
+              <figure class="sheet">
+                <h4>SAR tokens react to the EO input like the teacher's</h4>
+                <div class="chart" id="ch-resp"></div>
+                <figcaption class="cap"><details class="fold"><summary><span>Cosine between the student's and the teacher's change in SAR tokens, at 120k.</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>Two noise draws change the noisy EO input while SAR, EO and \(t\) stay fixed.</p></div></details></figcaption>
+              </figure>
+              <figure class="sheet">
+                <h4>EO structure stays readable from SAR tokens</h4>
+                <div class="chart" id="ch-probe"></div>
+                <figcaption class="cap"><details class="fold"><summary><span>All four 95% intervals lie above zero.</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>Gain in within-tile Pearson correlation when a linear ridge probe predicts ground-truth EO edge density and luminance from frozen SAR tokens at \(t=0\).</p></div></details></figcaption>
+              </figure>
+            </div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <!-- ===================== low-step inference ===================== -->
+    <div class="sx-group">
+      <h3>Low-step inference <small>4 items</small></h3>
+      <div class="sx-list">
+
+        <details class="sx" id="sx-lfa-weights">
+          <summary>
+            <span class="sx-h"><b>Loss coefficients per student call</b><span>Which losses the one-step call and the two two-step calls receive.</span></span>
+            <span class="sx-k">Table</span>
+          </summary>
+          <div class="sx-b">
+            <div class="narrow">
+              <div class="tbl-wrap">
+                <table class="tbl tbl-w" id="lfa-weights">
+                  <caption class="vh">Effective generator-loss coefficients per student call</caption>
+                  <thead><tr><th scope="col" class="l">Loss</th><th scope="col">1-step<small>call 1, \(t=0\)</small></th><th scope="col">2-step<small>call 1, \(t=0\)</small></th><th scope="col">2-step<small>call 2, \(t=0.5\)</small></th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="cap"><details class="fold"><summary><span>Effective coefficients after timestep weighting and thresholding.</span> <span class="fold-k">Details</span></summary>
+                <div class="fold-b"><p>The appearance-loss gate from the curriculum still applies. For the two-step student it is closed at the first call (\(t=0\)) and open at the second (\(t=0.5\)). For the one-step student the paper relaxes the threshold at \(t=0\), so its single call receives every loss.</p></div></details></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="sx" id="sx-sweep">
+          <summary>
+            <span class="sx-h"><b>Sampling SPA with fewer steps</b><span>Quality and latency of the 120k SPA model at one to ten Euler steps. Four is the sweet spot.</span></span>
+            <span class="sx-k">Chart</span>
+          </summary>
+          <div class="sx-b">
+            <figure class="sheet tight narrow">
+              <div class="seg" role="group" aria-label="Metric" id="sweep-pick">
+                <button type="button" aria-pressed="true" data-m="fid">FID</button>
+                <button type="button" aria-pressed="false" data-m="dists">DISTS</button>
+                <button type="button" aria-pressed="false" data-m="lpips">LPIPS</button>
+                <button type="button" aria-pressed="false" data-m="ssim">SSIM</button>
+                <button type="button" aria-pressed="false" data-m="psnr">PSNR</button>
+              </div>
+              <div class="chart" id="ch-sweep"></div>
+              <figcaption class="cap" id="sweep-cap"><details class="fold"><summary><span>Fewer than four steps cost perceptual quality sharply. More steps add latency without improving FID, DISTS or LPIPS.</span> <span class="fold-k">Details</span></summary>
+                <div class="fold-b"><p>QXS-SAROPT, 3,999 test pairs at 256 × 256, SPA 120k EMA, no LFA. Guidance 2.5 for \(t\in[0.1,0.7]\). Latency is the mean on one RTX A6000 with batch size one. This is the reason for a four-step teacher and for dedicated low-step training.</p></div></details></figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="sx" id="sx-stages">
+          <summary>
+            <span class="sx-h"><b>One scene through EPT, SPA and LFA</b><span>The output of every phase for one QXS-SAROPT scene, and a SAR2Opt failure case.</span></span>
+            <span class="sx-k">2 image strips</span>
+          </summary>
+          <div class="sx-b">
+            <figure class="plate film" id="film-stages">
+              <div class="film-rows">
+                <!--#diagram name="film" arg="stages|1|QXS-SAROPT"-->
+                <!--#diagram name="film" arg="stages|2|SAR2Opt, failure case"-->
+              </div>
+              <figcaption class="cap"><details class="fold"><summary><span>Top: SPA follows the SAR spatial cues more closely than EPT. Bottom: a failure case that both LFA models inherit.</span> <span class="fold-k">Details</span></summary>
+                <div class="fold-b"><p>EPT and SPA are sampled with four steps, LFA with one or two. In the top row both LFA models keep comparable structure with fewer steps. In the failure case, after the SAR VAE interface is replaced, SPA renders part of the sparsely vegetated ground as denser vegetation despite CPD, and related errors persist in both LFA models.</p></div></details></figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="sx" id="sx-patch">
+          <summary>
+            <span class="sx-h"><b>Larger patches are faster and coarser</b><span>32 × 32 patches quarter the token count, and every quality metric gets worse.</span></span>
+            <span class="sx-k">2 image strips · table</span>
+          </summary>
+          <div class="sx-b">
+            <div class="patch">
+              <figure class="plate film">
+                <div class="film-rows">
+                  <!--#diagram name="film" arg="patch|1|"-->
+                  <!--#diagram name="film" arg="patch|2|"-->
+                </div>
+              </figure>
+              <div class="sheet tight">
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-c" id="patch-table">
+                    <caption class="vh">Quality and speed after larger-patch adaptation</caption>
+                    <thead><tr><th scope="col" class="l">Model</th><th scope="col">FID ↓</th><th scope="col">DISTS ↓</th><th scope="col">LPIPS ↓</th><th scope="col">SSIM ↑</th><th scope="col">PSNR ↑</th><th scope="col">ms ↓</th><th scope="col">Speedup</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="cap"><details class="fold"><summary><span>At equal sampling budgets the P32 models are about 1.36× faster and worse on all five quality metrics.</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>Both backbone streams are adapted from 16 × 16 to 32 × 32 patches; the P16 PiT decoder is kept. QXS-SAROPT at 256 × 256, batch size one. Speedup is relative to P16 SPA with four steps.</p></div></details></div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <!-- ===================== training runs, metrics, limits ===================== -->
+    <div class="sx-group">
+      <h3>Training runs, metrics and limits <small>4 items</small></h3>
+      <div class="sx-list">
+
+        <details class="sx" id="sx-dynamics">
+          <summary>
+            <span class="sx-h"><b>Training dynamics over 130k updates</b><span>Total loss and test-set metrics through EPT, SPA and LFA.</span></span>
+            <span class="sx-k">2 charts</span>
+          </summary>
+          <div class="sx-b">
+            <div class="dyn">
+              <figure class="sheet dyn-loss">
+                <h4>Total training loss</h4>
+                <div class="chart" id="ch-loss"></div>
+                <figcaption class="cap"><details class="fold"><summary><span>The steps at 20k, 40k, 80k and 100k are the curriculum switching on new losses.</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>Dashed lines mark the phase boundaries at 60k and 120k, and the last 10k updates are stretched horizontally. Bold lines are a 51-point rolling median of the logged values (faint). The objective and its coefficients change with the phase, so magnitudes are only comparable within a phase.</p></div></details></figcaption>
+              </figure>
+              <figure class="sheet dyn-test">
+                <div class="dyn-head">
+                  <h4>Test-set metrics during training</h4>
+                  <div class="seg" role="group" aria-label="Metric" id="test-pick">
+                    <button type="button" aria-pressed="true" data-m="fid">FID</button>
+                    <button type="button" aria-pressed="false" data-m="dists">DISTS</button>
+                    <button type="button" aria-pressed="false" data-m="lpips">LPIPS</button>
+                    <button type="button" aria-pressed="false" data-m="ssim">SSIM</button>
+                    <button type="button" aria-pressed="false" data-m="psnr">PSNR</button>
+                    <button type="button" aria-pressed="false" data-m="scc">SCC</button>
+                  </div>
+                </div>
+                <div class="chart" id="ch-test"></div>
+                <figcaption class="cap" id="test-cap"><details class="fold"><summary><span>QXS-SAROPT test set, 3,999 pairs. The one- and two-step students branch from the same SPA checkpoint.</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>EPT and SPA are evaluated with four Euler steps and guidance 2.5 (6 NFE); the LFA branches with one or two steps and no guidance, so the discontinuity at 120k also reflects the change of sampler.</p></div></details></figcaption>
+              </figure>
+            </div>
+          </div>
+        </details>
+
+        <details class="sx" id="sx-gate">
+          <summary>
+            <span class="sx-h"><b>The decoder leans on raw SAR pixels early in the flow</b><span>A learned gate on the direct SAR branch is largest at \(t=0\) and decays as the state gets cleaner.</span></span>
+            <span class="sx-k">Chart</span>
+          </summary>
+          <div class="sx-b">
+            <div class="two">
+              <div class="stack">
+                <div class="sx-lead"><details class="fold"><summary><span>A convolutional branch adds SAR features to the pixel embeddings that enter PiT, scaled by a learned gate \(g(t)\in(0,1)\).</span> <span class="fold-k">Details</span></summary>
+                  <div class="fold-b"><p>The gate is largest at \(t=0\), where the EO input is pure noise, and the contrast between early and late flow time grows through the SPA stages. The paper reports comparable overall translation quality with and without this branch; SAR conditioning always remains available through the backbone tokens.</p></div></details></div>
+                <div class="eq">\[\mathbf F_t=\mathcal B_\zeta(\x_t^e)+c\,g(t)\,\mathcal C_\xi(\tilde\x^s)\]</div>
+              </div>
+              <figure class="sheet">
+                <h4>Learned SAR gate \(g(t)\) during SPA</h4>
+                <div class="chart" id="ch-gate"></div>
+                <figcaption class="cap">Raw checkpoints at the end of SPA Stages I, II and III.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </details>
+
+        <details class="sx" id="sx-blur">
+          <summary>
+            <span class="sx-h"><b>PSNR and SSIM reward blur</b><span>Smoothing a two-step output raises PSNR and SSIM while DISTS and LPIPS get worse.</span></span>
+            <span class="sx-k">Interactive</span>
+          </summary>
+          <div class="sx-b">
+            <figure class="plate smooth" id="smooth">
+              <div class="smooth-head">
+                <div class="seg" role="group" aria-label="Scene" id="smooth-pick">
+                  <button type="button" aria-pressed="true" data-row="2">QXS-SAROPT scene</button>
+                  <button type="button" aria-pressed="false" data-row="1">SAR2Opt scene</button>
+                </div>
+                <button type="button" class="btn" id="smooth-toggle" aria-pressed="false"><span>Smooth the 2-step output</span></button>
+              </div>
+              <div class="smooth-grid" id="smooth-grid"></div>
+              <figcaption class="cap"><details class="fold"><summary><span>Per-image scores against the paired EO reference, as printed in the paper's figure.</span> <span class="fold-k">Details</span></summary>
+                <div class="fold-b"><p>The smoothed version averages neighboring pixels of the two-step output. cBBDM and the smoothed output score higher PSNR and SSIM than either unsmoothed LFA output, which keep finer detail and lower DISTS and LPIPS. This is why the paper ranks methods by FID, DISTS and LPIPS first, and uses PSNR and SSIM when those are close.</p></div></details></figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <details class="sx" id="sx-limits">
+          <summary>
+            <span class="sx-h"><b>Limitations reported in the paper</b><span>Data sensitivity on SAR2Opt, semantic drift during SAR conversion, and a schedule with several phases.</span></span>
+            <span class="sx-k">3 notes</span>
+          </summary>
+          <div class="sx-b">
+            <ul class="limits">
+              <li><h4>Less data, weaker conversion</h4><p>On SAR2Opt the low-step models have a higher FID than ReFlowSET, and SPA is slightly worse than EPT there. The paper suspects that 1,450 pairs are too few to fully re-learn SAR conditioning once the pretrained VAE encoder is gone.</p></li>
+              <li><h4>Semantic drift during SAR conversion</h4><p>CPD does not fully prevent semantic errors when the SAR interface is replaced, and low-step adaptation can inherit them, as in the <a href="#sx-stages">SAR2Opt failure case</a>.</p></li>
+              <li><h4>Several phases to schedule</h4><p>EPT, SPA and LFA, each with its curriculum and coefficients, require multiple training transitions. A unified procedure and a lighter student architecture are left as future work.</p></li>
+            </ul>
+          </div>
+        </details>
+
+      </div>
+    </div>
+  </div>
+</section>

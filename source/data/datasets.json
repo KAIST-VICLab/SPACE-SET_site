@@ -1,0 +1,12 @@
+{
+  "datasets": [
+    { "key": "qxs", "label": "QXS-SAROPT" },
+    { "key": "s2o", "label": "SAR2Opt" },
+    { "key": "sareo", "label": "SAR-EO", "soon": true },
+    { "key": "sn6", "label": "SpaceNet6", "soon": true }
+  ],
+  "results": {
+    "sareo": {},
+    "sn6": {}
+  }
+}

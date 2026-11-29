@@ -1,0 +1,16 @@
+/* ---------- credits ---------- */
+.cred-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(12px,1.6vw,20px)}
+.cred{display:grid;gap:10px;align-content:start;justify-items:start;padding:clamp(18px,2.2vw,28px)}
+.cred h3{font-size:clamp(1.5rem,1.2rem + 1vw,2rem);font-stretch:112%;font-weight:740;letter-spacing:-.015em}
+.cred-ref{font-size:.9rem;line-height:1.5;color:var(--ink-2);max-width:60ch}
+.cred-why{font-size:1rem;line-height:1.55;max-width:58ch}
+.cred-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.cred-links a{display:inline-flex;align-items:center;padding:.42em .85em;border-radius:9px;border:1.5px solid var(--ink);font-size:.88rem;font-weight:620;font-stretch:102%;text-decoration:none;line-height:1.1;transition:background .15s}
+.cred-links a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.cred-h{margin-top:clamp(30px,4vw,48px);margin-bottom:14px;font-size:1.12rem}
+.cred-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 clamp(20px,3vw,44px);margin:0}
+.cred-list > div{display:grid;gap:3px;align-content:start;padding:14px 0;border-top:1.5px solid var(--rule)}
+.cred-list dt{font-weight:680;font-stretch:104%;display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em .6em}
+.cred-list dt small{font-weight:520;font-size:.82rem;color:var(--ink-3);font-stretch:100%}
+.cred-list dd{margin:0;font-size:.92rem;line-height:1.5;color:var(--ink-2);max-width:52ch}
+.foot-logo{height:26px;width:auto;margin-bottom:12px}
