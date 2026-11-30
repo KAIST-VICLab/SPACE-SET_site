@@ -2,9 +2,8 @@
   "title": "SPACE-SET: Staged Pixel-Space Adaptation of Conditioning and EO Generation for Low-Step SAR-to-EO Translation",
   "url": "https://eunoiahyunseo.github.io/SPACE-SET_site/",
   "links": {
-    "paper": "static/SPACE-SET.pdf",
     "arxiv": "",
-    "code": "",
-    "huggingface": ""
+    "code": "https://github.com/eunoiahyunseo/SPACE-SET",
+    "huggingface": "https://huggingface.co/hyunseoAsDf/SPACE-SET"
   }
 }

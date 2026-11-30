@@ -1,7 +1,7 @@
 // Assembles index.html from src/: includes, build-time diagrams, pre-rendered math, inlined CSS/JS
 // and data. Usage: node build/build.mjs [--variant=github|artifact] [--out=<dir>]
-//   github   (default) the deployable page: full paper title, paper link, social-card metadata
-//   artifact a preview build without the PDF link and without site-specific metadata
+//   github   (default) the deployable page with full paper title and social-card metadata
+//   artifact a preview build without site-specific metadata
 // Links, title and site URL come from site.config.json next to this folder.
 import fs from "node:fs";
 import path from "node:path";
@@ -77,9 +77,7 @@ async function expand(file, depth = 0) {
 
 const cat = (dir, ext) => fs.readdirSync(dir).filter((f) => f.endsWith(ext)).sort().map((f) => `/* ---- ${f} ---- */\n` + fs.readFileSync(path.join(dir, f), "utf8")).join("\n\n");
 
-// The preview build cannot carry the PDF, so its paper button stays a labelled placeholder.
-const LINKS = variant === "artifact" ? { ...CFG.links, paper: "" } : { ...CFG.links };
-const PENDING = { paper: variant === "artifact" ? "PDF in the site zip" : "soon", arxiv: "soon", code: "soon", huggingface: "soon" };
+const LINKS = CFG.links;
 
 let page = await expand(path.join(SRC, "page.html"));
 page = renderMath(page);
@@ -94,7 +92,7 @@ page = page.replace(/data-link="(\w+)"/g, (_, k) => {
   if (!LINKS[k]) return `role="link" aria-disabled="true" data-link-pending="${k}"`;
   return `href="${esc(LINKS[k])}"` + (/^https?:/.test(LINKS[k]) ? ` target="_blank" rel="noopener"` : "");
 });
-page = page.replace(/<!--#pending (\w+)-->/g, (_, k) => (LINKS[k] ? "" : `<span class="soon"> (${PENDING[k]})</span>`));
+page = page.replace(/<!--#pending (\w+)-->/g, (_, k) => (LINKS[k] ? "" : '<span class="soon"> (soon)</span>'));
 // Archivo: self-hosted files on the deployable site; the preview build may only load fonts from Google Fonts
 page = page.replace("<!--#fonts-->", () => {
   if (variant === "artifact") {
