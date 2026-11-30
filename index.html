@@ -269,9 +269,20 @@ strong{font-weight:680}
 .authors sup,.affil sup{font-size:.7em;font-weight:600;margin-left:1px}
 .affil{color:var(--ink-2);font-size:.95rem;margin-top:3px}
 .affil-note{margin-left:14px;color:var(--ink-3)}
-.hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-links{display:flex;gap:10px;margin-top:22px;overflow-x:auto;padding:4px;margin-inline:-4px}
+.hero-links .btn{flex:none;white-space:nowrap}
 .hero-links .soon{font-weight:480}
-.hero-links-2{margin-top:10px}
+@media (max-width:1100px){
+  .hero-links{gap:6px}
+  .hero-links .btn{padding-inline:.38em;gap:.3em;font-size:.875rem}
+}
+@media (max-width:460px){
+  .hero-links .btn svg{display:none}
+}
+@media (max-width:365px){
+  .hero-links{gap:3px}
+  .hero-links .btn{padding-inline:2px;gap:2px;font-stretch:94%}
+}
 .hero-fig{padding:clamp(10px,1.3vw,16px)}
 .hero-cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
 .hero-cap p{flex:1 1 220px;margin:0}
@@ -1095,11 +1106,9 @@ div.cap{display:block}
         <li>Munchurl Kim<sup>†</sup></li>
       </ul>
       <p class="affil">KAIST <span class="affil-note"><sup>†</sup>Corresponding authors</span></p>
-      <div class="hero-links">
+      <div class="hero-links" role="group" aria-label="Project links">
         <a class="btn ghost" role="link" aria-disabled="true" data-link-pending="arxiv"><svg aria-hidden="true"><use href="#i-doc"/></svg>arXiv<span class="soon"> (soon)</span></a>
         <a class="btn ghost" href="#cite"><svg aria-hidden="true"><use href="#i-quote"/></svg>BibTeX</a>
-      </div>
-      <div class="hero-links hero-links-2" role="group" aria-label="Releases">
         <a class="btn ghost" href="https://github.com/KAIST-VICLab/SPACE-SET" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-code"/></svg>Code</a>
         <a class="btn ghost" href="https://huggingface.co/hyunseoAsDf/SPACE-SET" target="_blank" rel="noopener" title="Model checkpoints on Hugging Face"><svg aria-hidden="true"><use href="#i-weights"/></svg>Hugging Face</a>
       </div>
